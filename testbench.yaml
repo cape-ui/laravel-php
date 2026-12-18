@@ -1,0 +1,7 @@
+providers:
+  - CapeUi\Laravel\CapeServiceProvider
+  - CapeUi\Laravel\Tests\Browser\BrowserServiceProvider
+
+env:
+  - APP_KEY=base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10=
+  - APP_DEBUG=true

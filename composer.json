@@ -1,0 +1,64 @@
+{
+    "name": "cape-ui/laravel-php",
+    "description": "The Laravel backend for Cape UI: ready-made endpoints for the datagrid, search and file manager contracts, connected explicitly by the application.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/cape-ui/laravel-php",
+    "support": {
+        "issues": "https://github.com/cape-ui/laravel-php/issues",
+        "source": "https://github.com/cape-ui/laravel-php"
+    },
+    "authors": [
+        {
+            "name": "Jonas Gnioui",
+            "email": "jonaaix@icloud.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "illuminate/support": "^12.0|^13.0",
+        "spatie/temporary-directory": "^2.0"
+    },
+    "suggest": {
+        "ext-zip": "Downloading several files or a folder from the file manager as one archive.",
+        "intervention/image": "Thumbnails and image details in the file manager (^4.0).",
+        "laravel/scout": "Search sources built on ScoutSource.",
+        "blade-ui-kit/blade-heroicons": "Lets search hits name Heroicons the frontend has not registered itself.",
+        "league/flysystem-aws-s3-v3": "File manager drives on S3 or S3-compatible storage."
+    },
+    "autoload": {
+        "psr-4": {
+            "CapeUi\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CapeUi\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "CapeUi\\Laravel\\CapeServiceProvider"
+            ]
+        }
+    },
+    "require-dev": {
+        "ext-zip": "*",
+        "blade-ui-kit/blade-heroicons": "^2.0",
+        "intervention/image": "^4.0",
+        "laravel/scout": "^10.0|^11.0",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0"
+    },
+    "scripts": {
+        "test": "vendor/bin/pest"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable"
+}

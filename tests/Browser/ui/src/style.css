@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+@import '@cape-ui/cape-ui/css/theme.css';
+
+@source '../../../../../cape-ui/src';
+@source './';
+
+@custom-variant dark (&:where(.dark, .dark *));
