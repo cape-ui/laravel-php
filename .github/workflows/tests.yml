@@ -36,6 +36,9 @@ jobs:
           extensions: zip, gd, imagick, exif, intl, pdo_sqlite
           coverage: none
 
+      - name: Install text recognition
+        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+
       - name: Pin Laravel 12
         if: matrix.laravel == '12'
         run: composer require --dev --no-update "illuminate/support:^12.0" "orchestra/testbench:${{ matrix.testbench }}"
