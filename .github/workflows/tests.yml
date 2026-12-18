@@ -1,0 +1,89 @@
+name: tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+        laravel: ['13']
+        include:
+          - php: '8.3'
+            laravel: '12'
+            testbench: '^10.0'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, gd, imagick, exif, intl, pdo_sqlite
+          coverage: none
+
+      - name: Pin Laravel 12
+        if: matrix.laravel == '12'
+        run: composer require --dev --no-update "illuminate/support:^12.0" "orchestra/testbench:${{ matrix.testbench }}"
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Run the tests
+        run: vendor/bin/pest
+
+  browser:
+    name: Browser, with Cape from main
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: laravel-php
+
+      - uses: actions/checkout@v7
+        with:
+          repository: cape-ui/cape-ui
+          ref: main
+          path: cape-ui
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: zip, gd, imagick, exif, intl, pdo_sqlite
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install PHP dependencies
+        working-directory: laravel-php
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Install browser test dependencies
+        working-directory: laravel-php/tests/Browser/ui
+        run: npm ci --ignore-scripts
+
+      - name: Install the browser
+        working-directory: laravel-php/tests/Browser/ui
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Run the browser tests
+        working-directory: laravel-php/tests/Browser/ui
+        run: npm test
