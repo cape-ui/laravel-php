@@ -1,6 +1,6 @@
 ---
 name: cape-development
-description: Build the Laravel side of an Cape UI view with cape-ui/laravel-php — a table's rows endpoint, saved views and preferences, the global search and its sources, the file manager's routes and page. Use whenever a Cape datagrid, search or file manager is added to a Laravel application, with Inertia, Laravel Islands or a separate frontend.
+description: Build the Laravel side of a Cape UI view with cape-ui/laravel-php — a table's rows endpoint, saved views and preferences, the global search and its sources, the file manager's routes and page. Use whenever a Cape datagrid, search or file manager is added to a Laravel application, with Inertia, Laravel Islands or a separate frontend.
 ---
 
 # The Laravel Side of Cape UI
@@ -10,7 +10,7 @@ components ask for. Read both halves before building:
 
 - `node_modules/@cape-ui/cape-ui/AGENTS.md` — the components, the blocks to copy, the rules of a list.
 - `node_modules/@cape-ui/cape-ui/docs/contracts/*.md` — what each component sends and expects.
-- `vendor/cape-ui/laravel-php/README.md` — every wiring snippet of this package.
+- `vendor/cape-ui/laravel-php/docs/*.md` — every wiring snippet of this package.
 
 ## Rules
 
@@ -95,7 +95,7 @@ Route::put('invoices/preferences', [InvoiceTableController::class, 'updatePrefer
 
 The schema is not optional: a saved view is opened by other people through a link, and only
 declared keys are stored. The two models named in `config/cape.php` are the application's;
-their columns are listed in the README.
+their columns are listed in `docs/datagrid.md` of this package.
 
 **3. The page — hands the view its starting state.**
 
