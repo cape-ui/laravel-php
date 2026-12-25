@@ -1,6 +1,6 @@
 {
     "name": "cape-ui/laravel-php",
-    "description": "The Laravel backend for Cape UI: ready-made endpoints for the datagrid, search and file manager contracts, connected explicitly by the application.",
+    "description": "The Laravel backend for Cape UI: ready-made endpoints for the datagrid, search and file manager contracts, connected explicitly by the application, and building blocks for HTML mails.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://github.com/cape-ui/laravel-php",
