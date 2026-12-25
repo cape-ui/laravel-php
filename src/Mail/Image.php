@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail;
 
+use CapeUi\Laravel\Mail\Markup\Templates;
+
 final readonly class Image extends Block
 {
     public function __construct(
@@ -14,6 +16,6 @@ final readonly class Image extends Block
 
     public function toHtml(): string
     {
-        return '<img src="'.e($this->src).'" alt="'.e($this->alt).'" width="'.$this->width.'" style="display:block;width:100%;max-width:'.$this->width.'px;height:auto;border:0">';
+        return Templates::render('image', ['src' => $this->src, 'alt' => $this->alt, 'width' => $this->width]);
     }
 }

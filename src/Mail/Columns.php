@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail;
 
-use CapeUi\Laravel\Mail\Markup\Layout;
+use CapeUi\Laravel\Mail\Markup\Templates;
 use Illuminate\Contracts\Support\Htmlable;
 
 final readonly class Columns extends Block
@@ -18,14 +18,6 @@ final readonly class Columns extends Block
 
     public function toHtml(): string
     {
-        return Layout::TABLE.' style="table-layout:fixed"><tr>'
-            .$this->column($this->left, 'padding-right:8px')
-            .$this->column($this->right, 'padding-left:8px')
-            .'</tr></table>';
-    }
-
-    private function column(string|Htmlable $content, string $gutter): string
-    {
-        return '<td class="cape-column" width="50%" height="1" valign="top" style="'.$gutter.'">'.Layout::block($content).'</td>';
+        return Templates::render('columns', ['left' => Templates::block($this->left), 'right' => Templates::block($this->right)]);
     }
 }

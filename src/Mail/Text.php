@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail;
 
-use CapeUi\Laravel\Mail\Markup\Palette;
+use CapeUi\Laravel\Mail\Markup\Templates;
 use Illuminate\Contracts\Support\Htmlable;
 
 final readonly class Text extends Block
@@ -13,6 +13,6 @@ final readonly class Text extends Block
 
     public function toHtml(): string
     {
-        return '<p'.Palette::attributes('body', 'margin:0;font-size:14px;line-height:21px').'>'.e($this->text).'</p>';
+        return Templates::render('text', ['text' => Templates::slot($this->text)]);
     }
 }

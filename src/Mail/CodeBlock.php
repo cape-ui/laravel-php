@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail;
 
-use CapeUi\Laravel\Mail\Markup\Layout;
-use CapeUi\Laravel\Mail\Markup\Palette;
+use CapeUi\Laravel\Mail\Markup\Templates;
 
 final readonly class CodeBlock extends Block
 {
-    private const string FONT = 'font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:21px';
-
     /**
      * @param  list<string>  $lines
      */
@@ -18,16 +15,8 @@ final readonly class CodeBlock extends Block
 
     public function toHtml(): string
     {
-        if ($this->lines === []) {
-            return '';
-        }
+        $lines = array_values($this->lines);
 
-        $lines = array_map(e(...), $this->lines);
-        $first = '<div'.Palette::attributes('ink').'>'.array_shift($lines).'</div>';
-        $others = implode('', array_map(fn (string $line): string => '<div>'.$line.'</div>', $lines));
-
-        return Layout::TABLE.Palette::attributes('inset', 'table-layout:fixed;border-radius:8px').'><tr><td'
-            .str_replace('class="', 'class="cape-code ', Palette::attributes('muted', 'padding:9px 12px;'.self::FONT))
-            .'>'.$first.$others.'</td></tr></table>';
+        return $lines === [] ? '' : Templates::render('code-block', ['firstLine' => $lines[0], 'furtherLines' => array_slice($lines, 1)]);
     }
 }

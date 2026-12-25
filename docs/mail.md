@@ -1,7 +1,11 @@
 # Mail
 
-Building blocks for HTML mails in the look of Cape. Each block is a class that takes data and
-returns HTML with inline styles: no views, no template engine, no build, no files from outside.
+HTML mails in the look of Cape, from PHP classes: data in, HTML out, no view and no template of
+your own.
+
+What each block is for, the pictures and the limits of mail programs are described on
+**[Mail](https://cape-ui.github.io/cape-ui/mail)** in the documentation of Cape. This page holds what is
+particular to PHP.
 
 ```php
 use CapeUi\Laravel\Mail\Badge;
@@ -36,38 +40,14 @@ $html = (new Document(
 ))->toHtml();
 ```
 
-## Text and HTML
+## Classes
 
-Every string is escaped. A block placed in another block, and any other `Htmlable`, is taken as
-it is. Mark HTML of your own with `new HtmlString('…')`, never with text from outside in it.
+The classes of `CapeUi\Laravel\Mail` carry the names and parameters of the blocks, with a capital
+first letter: `Document`, `Header`, `Heading`, `Text`, `Columns`, `StatTile`, `Image`, `Card`, `Badge`,
+`CodeBlock`, `CompactList`. A row of a `CompactList` is a `ListRow`, a variant a case of `Variant`.
 
-`content` of a document and a card takes strings, blocks and `null`. A string becomes a
-paragraph, `null` and empty blocks are left out without a gap.
-
-The blocks bring no words of their own; numbers and dates arrive formatted.
-
-## Blocks
-
-| Class | Parameters |
-| --- | --- |
-| `Document` | `title`, `content`, `preheader`, `footer`, `lang` (`en`) |
-| `Header` | `title`, `subtitle` |
-| `Heading` | `text` |
-| `Text` | `text` |
-| `Columns` | `left`, `right` |
-| `StatTile` | `value`, `label`, `note`, `variant`, `image` |
-| `Image` | `src`, `alt`, `width` in pixels |
-| `Card` | `title`, `badge`, `content`, `footer` |
-| `Badge` | `label`, `variant` |
-| `CodeBlock` | `lines`, the first one stands out |
-| `CompactList` | `rows`, a list of `ListRow` |
-| `ListRow` | `count`, `name`, `detail` (a word or two) |
-
-`Variant` is `Neutral` (default), `Info`, `Success`, `Warning` or `Danger`.
-
-`Document` is the whole mail. The other blocks also work on their own inside a mail of yours;
-they then take its font, and the dark mode and stacked columns, which live in the head of
-`Document`, are missing.
+Every string is escaped. A block, and any other `Htmlable`, is taken as it is. Mark HTML of your own
+with `new HtmlString('…')`, never with text from outside in it.
 
 ## Sending
 
@@ -90,15 +70,15 @@ public function content(): Content
 }
 ```
 
-`cid:failed-per-hour` in the image finds the embedded file by its name. Prefer this to `data:`
-addresses: Gmail and Outlook do not show those, and they count towards the size of the mail.
+`cid:` in the image finds the embedded file by its name.
 
-## Mail programs
+## Templates
 
-- Dark mode follows the reader's setting where the mail program supports it. Give pictures a
-  transparent background and send them at twice their width.
-- Columns stand below each other on a phone. Programs that ignore the rules in the head keep
-  them side by side.
-- The classic Outlook shows square corners, and badges without their padding.
-- Gmail cuts a mail off at about 102 KB. Twenty cards with five lines of code each and a list
-  of a hundred rows stay below 80 KB.
+The look comes from Cape: `resources/mail/templates.json` is a copy of `src/mail/templates.json` in
+`cape-ui`, and is never edited here. With `cape-ui` checked out beside this repository:
+
+```bash
+composer mail-templates
+```
+
+The tests compare both, and check every class against the examples all languages share.

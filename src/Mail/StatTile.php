@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail;
 
-use CapeUi\Laravel\Mail\Markup\Layout;
-use CapeUi\Laravel\Mail\Markup\Palette;
+use CapeUi\Laravel\Mail\Markup\Templates;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 
@@ -21,16 +20,15 @@ final readonly class StatTile extends Block
 
     public function toHtml(): string
     {
-        return Layout::surface(Layout::stack([new HtmlString($this->figure()), $this->image], 14));
+        return Templates::render('stat-tile', Templates::stack([$this->figure(), $this->image]));
     }
 
-    private function figure(): string
+    private function figure(): Htmlable
     {
-        $figure = '<p'.Palette::attributes('figure-'.$this->variant->value, 'margin:0;font-size:44px;line-height:48px;font-weight:700').'>'.e((string) $this->value).'</p>'
-            .'<p'.Palette::attributes('ink', 'margin:0;font-size:14px;line-height:21px').'>'.e($this->label).'</p>';
-
-        return $this->note === null
-            ? $figure
-            : $figure.'<p'.Palette::attributes('muted', 'margin:0;font-size:13px;line-height:20px').'>'.e($this->note).'</p>';
+        return new HtmlString(Templates::render('stat-figure-'.$this->variant->value, [
+            'value' => (string) $this->value,
+            'label' => Templates::slot($this->label),
+            'note' => Templates::slot($this->note),
+        ]));
     }
 }

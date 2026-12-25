@@ -26,7 +26,7 @@ Cape components describe the endpoints they need themselves. This package is one
 - **Datagrid** — saved views and preferences per user, from two traits in your controller
 - **Search** — one endpoint over any number of sources, each deciding who may see it, with optional Laravel Scout support
 - **File manager** — drives, uploads, thumbnails, trash and text search, with Gate abilities for the page and each drive
-- **Mail** — HTML mails in the look of Cape, put together from PHP classes without a template engine
+- **Mail** — HTML mails in the look of Cape, put together from PHP classes
 - **Nothing happens on its own** — no routes, pages, migrations or schedule are registered; the application chooses the address, the middleware and the access rules
 - **Works with any frontend setup** — Laravel Islands, Inertia or a separate frontend talking to an API
 

@@ -146,8 +146,10 @@ return new Content(htmlString: (new Document('Import report', [
 ```
 
 Strings are escaped, blocks and `HtmlString` are not; never wrap text from outside in
-`HtmlString`. Embed pictures and address them as `cid:<name>`, not as `data:`. Parameters and
-sending: `docs/mail.md`.
+`HtmlString`. Embed pictures and address them as `cid:<name>`, not as `data:`. Sending:
+`docs/mail.md`. Every block and its parameters: `node_modules/@cape-ui/cape-ui/docs/mail.md`, or
+<https://cape-ui.github.io/cape-ui/mail>; the constructors in `src/Mail` are the reference. Never edit
+`resources/mail/templates.json`.
 
 ## The request client
 

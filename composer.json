@@ -17,7 +17,8 @@
     "require": {
         "php": ">=8.3",
         "illuminate/support": "^12.0|^13.0",
-        "spatie/temporary-directory": "^2.0"
+        "spatie/temporary-directory": "^2.0",
+        "mustache/mustache": "^3.2"
     },
     "suggest": {
         "ext-zip": "Downloading several files or a folder from the file manager as one archive.",
@@ -53,7 +54,11 @@
         "pestphp/pest-plugin-laravel": "^4.0"
     },
     "scripts": {
-        "test": "vendor/bin/pest"
+        "test": "vendor/bin/pest",
+        "mail-templates": [
+            "cp ../cape-ui/src/mail/templates.json resources/mail/templates.json",
+            "cp ../cape-ui/src/mail/examples.json tests/Mail/Fixtures/examples.json"
+        ]
     },
     "config": {
         "allow-plugins": {

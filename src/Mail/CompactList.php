@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail;
 
-use CapeUi\Laravel\Mail\Markup\Layout;
-use CapeUi\Laravel\Mail\Markup\Palette;
+use CapeUi\Laravel\Mail\Markup\Templates;
 
 final readonly class CompactList extends Block
 {
@@ -16,19 +15,14 @@ final readonly class CompactList extends Block
 
     public function toHtml(): string
     {
-        if ($this->rows === []) {
-            return '';
-        }
-
-        return Layout::TABLE.Palette::attributes('body', 'font-size:13px;line-height:20px;font-variant-numeric:tabular-nums').'>'
-            .implode('', array_map($this->row(...), $this->rows))
-            .'</table>';
+        return $this->rows === [] ? '' : Templates::render('compact-list', ['rows' => array_map($this->row(...), array_values($this->rows))]);
     }
 
-    private function row(ListRow $row): string
+    /**
+     * @return array<string, mixed>
+     */
+    private function row(ListRow $row): array
     {
-        return '<tr valign="top"><td align="right" width="1" nowrap style="padding:3px 12px 3px 0"><b>'.e((string) $row->count).'</b></td>'
-            .'<td style="padding:3px 0">'.e($row->name).'</td>'
-            .'<td align="right"'.Palette::attributes('muted', 'padding:3px 0 3px 12px;word-break:normal').'>'.e($row->detail).'</td></tr>';
+        return ['count' => (string) $row->count, 'name' => Templates::slot($row->name), 'detail' => Templates::slot($row->detail)];
     }
 }

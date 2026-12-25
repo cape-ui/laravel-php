@@ -82,6 +82,10 @@ jobs:
         working-directory: laravel-php
         run: composer update --prefer-dist --no-interaction --no-progress
 
+      - name: Compare the mail templates with Cape
+        working-directory: laravel-php
+        run: vendor/bin/pest tests/Mail
+
       - name: Install browser test dependencies
         working-directory: laravel-php/tests/Browser/ui
         run: npm ci --ignore-scripts

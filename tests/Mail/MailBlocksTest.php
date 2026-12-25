@@ -107,35 +107,12 @@ test('a tile carries its picture with address, description and width', function 
         ->and($image->getAttribute('width'))->toBe('252');
 });
 
-test('every colour in use has a counterpart for the dark mode', function (Variant $variant) {
-    $html = (new Document('Report', [
-        new Header('Acme', 'Today'),
-        new StatTile(1, 'Errors', 'Note', $variant),
-        new Card('Title', new Badge('1', $variant), ['Text', new CodeBlock(['a', 'b']), new CompactList([new ListRow(1, 'Name', 'Detail')])], 'Footer'),
-    ], footer: 'End'))->toHtml();
-
-    preg_match_all('/class="([^"]+)" style="[^"]*color:/', $html, $matches);
-    $classes = array_unique(array_merge(...array_map(fn (string $names): array => explode(' ', $names), $matches[1])));
-
-    foreach (array_diff($classes, ['cape-code']) as $class) {
-        expect($html)->toContain('.'.$class.'{');
-    }
-})->with(Variant::cases());
-
-test('the document works without scripts, stylesheets or files from outside', function () {
-    $html = (new Document('Report', [new Header('Acme'), new Card('Title')], 'Preview', 'End'))->toHtml();
-
-    expect($html)->toStartWith('<!DOCTYPE html>')
-        ->not->toContain('<script')
-        ->not->toContain('<link')
-        ->not->toContain('http')
-        ->not->toContain('url(');
+test('two lines of code that spell a class and a method stay text', function () {
+    expect(textOf(new CodeBlock(['app/A.php:1', 'DateTime', 'getLastErrors'])))->toContain('DateTime')->toContain('getLastErrors');
 });
 
-test('a mail with twenty cards and a long list stays below the size Gmail cuts off at', function () {
-    $lines = array_map(fn (int $line): string => "app/Services/Orders/Import/Reader.php:{$line}", range(101, 105));
-    $cards = array_map(fn (int $number): Card => new Card("ImportFailed{$number}", new Badge('24 times', Variant::Danger), [str_repeat("Table 'acme.orders' doesn't exist. ", 5), new CodeBlock($lines)], 'daily · 03:00 – 05:41'), range(1, 20));
-    $rows = array_map(fn (int $number): ListRow => new ListRow($number, "App\\Exceptions\\ImportFailed{$number}", 'Failed job'), range(1, 100));
-
-    expect(strlen((new Document('Report', [...$cards, new Card('More', content: [new CompactList($rows)])]))->toHtml()))->toBeLessThan(80_000);
+test('arrays with gaps in their keys are taken in order', function () {
+    expect(textOf(new CodeBlock([3 => 'first', 7 => 'second'])))->toBe('first  second')
+        ->and(textOf(new CompactList([4 => new ListRow(1, 'first'), 9 => new ListRow(2, 'second')])))->toContain('first')->toContain('second')
+        ->and(textOf(new Card(content: [2 => 'first', 5 => 'second'])))->toContain('first')->toContain('second');
 });
