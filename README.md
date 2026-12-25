@@ -1,13 +1,13 @@
 <p align="center">
   <a href="https://github.com/cape-ui/laravel-php">
-    <img src="https://raw.githubusercontent.com/cape-ui/laravel-php/main/docs/logo.svg" alt="Cape Laravel Logo" width="200">
+    <img src="https://raw.githubusercontent.com/cape-ui/laravel-php/main/docs/logo.svg" alt="Cape UI for Laravel Logo" width="200">
   </a>
 </p>
 
-<h1 align="center">Cape Laravel</h1>
+<h1 align="center">Cape UI for Laravel</h1>
 
 <p align="center">
-The Laravel backend for <a href="https://github.com/cape-ui/cape-ui">Cape UI</a>. Ready-made endpoints for the datagrid, the search and the file manager.
+Ready-made endpoints for the datagrid, the search and the file manager of <a href="https://github.com/cape-ui/cape-ui">Cape UI</a>.
 </p>
 
 <p align="center">
