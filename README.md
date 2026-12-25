@@ -7,7 +7,7 @@
 <h1 align="center">Laravel PHP</h1>
 
 <p align="center">
-The Laravel backend for <a href="https://github.com/cape-ui/cape-ui">Cape UI</a>. Ready-made endpoints for the datagrid, the search and the file manager.
+The Laravel backend for <a href="https://github.com/cape-ui/cape-ui">Cape UI</a>. Ready-made endpoints for the datagrid, the search and the file manager, and building blocks for mails.
 </p>
 
 <p align="center">
@@ -26,6 +26,7 @@ Cape components describe the endpoints they need themselves. This package is one
 - **Datagrid** — saved views and preferences per user, from two traits in your controller
 - **Search** — one endpoint over any number of sources, each deciding who may see it, with optional Laravel Scout support
 - **File manager** — drives, uploads, thumbnails, trash and text search, with Gate abilities for the page and each drive
+- **Mail** — HTML mails in the look of Cape, put together from PHP classes
 - **Nothing happens on its own** — no routes, pages, migrations or schedule are registered; the application chooses the address, the middleware and the access rules
 - **Works with any frontend setup** — Laravel Islands, Inertia or a separate frontend talking to an API
 
@@ -81,6 +82,7 @@ Route::middleware(['web', 'auth'])->group(function () {
 - **[Datagrid](docs/datagrid.md)** — saved views and preferences
 - **[Search](docs/search.md)** — sources, remembered hits and icons
 - **[File manager](docs/file-manager.md)** — setup, routes, access and upkeep
+- **[Mail](docs/mail.md)** — building blocks for HTML mails
 
 The components themselves: **[cape-ui.github.io/cape-ui](https://cape-ui.github.io/cape-ui/)**
 

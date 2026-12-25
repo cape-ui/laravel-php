@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CapeUi\Laravel\Mail\Markup;
+
+use CapeUi\Laravel\Mail\Text;
+use Illuminate\Contracts\Support\Htmlable;
+use Mustache\Engine;
+use Mustache\Loader\ArrayLoader;
+
+/**
+ * @internal
+ */
+final class Templates
+{
+    private const string FILE = __DIR__.'/../../../resources/mail/templates.json';
+
+    private static ?Engine $engine = null;
+
+    /**
+     * @param  array<string, mixed>  $view
+     */
+    public static function render(string $name, array $view): string
+    {
+        return self::engine()->render($name, $view);
+    }
+
+    /**
+     * @return array{text: string, html: string}|null
+     */
+    public static function slot(string|Htmlable|null $value): ?array
+    {
+        return match (true) {
+            $value === null => null,
+            $value instanceof Htmlable => ['text' => '', 'html' => $value->toHtml()],
+            default => ['text' => $value, 'html' => ''],
+        };
+    }
+
+    public static function block(string|Htmlable|null $part): string
+    {
+        return match (true) {
+            $part === null, $part === '' => '',
+            $part instanceof Htmlable => $part->toHtml(),
+            default => (new Text($part))->toHtml(),
+        };
+    }
+
+    /**
+     * @param  array<array-key, string|Htmlable|null>  $parts
+     * @return array{rows: list<array{html: string, first: bool}>, filled: bool}
+     */
+    public static function stack(array $parts): array
+    {
+        $blocks = array_values(array_filter(array_map(self::block(...), $parts), fn (string $html): bool => $html !== ''));
+
+        return [
+            'rows' => array_map(fn (string $html, int $index): array => ['html' => $html, 'first' => $index === 0], $blocks, array_keys($blocks)),
+            'filled' => $blocks !== [],
+        ];
+    }
+
+    private static function engine(): Engine
+    {
+        return self::$engine ??= new Engine([
+            'loader' => new ArrayLoader(json_decode(file_get_contents(self::FILE), true, flags: JSON_THROW_ON_ERROR)),
+            'entity_flags' => ENT_QUOTES | ENT_SUBSTITUTE,
+            // Two lines of foreign text may spell a class and one of its methods; only closures count as code.
+            'strict_callables' => true,
+        ]);
+    }
+}
