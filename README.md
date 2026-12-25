@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/cape-ui/laravel-php">
-    <img src="https://cape-ui.github.io/cape-ui/logo.svg" alt="Cape Laravel Logo" width="200">
+    <img src="https://raw.githubusercontent.com/cape-ui/laravel-php/main/docs/logo.svg" alt="Cape Laravel Logo" width="200">
   </a>
 </p>
 
