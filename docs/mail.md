@@ -44,10 +44,33 @@ $html = (new Document(
 
 The classes of `CapeUi\Laravel\Mail` carry the names and parameters of the blocks, with a capital
 first letter: `Document`, `Header`, `Heading`, `Text`, `Columns`, `StatTile`, `Image`, `Card`, `Badge`,
-`CodeBlock`, `CompactList`. A row of a `CompactList` is a `ListRow`, a variant a case of `Variant`.
+`CodeBlock`, `CompactList`, `StatList`, `ListGroup`, `ListEntry`. A row of a `CompactList` is a `ListRow`, a row of a
+`StatList` a `StatRow`, a variant a case of `Variant`.
 
 Every string is escaped. A block, and any other `Htmlable`, is taken as it is. Mark HTML of your own
 with `new HtmlString('…')`, never with text from outside in it.
+
+## A compact mail
+
+`compact: true` puts a report with many entries on one surface:
+
+```php
+new Document('Import report', compact: true, content: [
+    new Header('Import report', '12 May, 07:00 to 13 May, 07:00'),
+    new StatList([
+        new StatRow(2, 'FAILED', '1 supplier', Variant::Danger),
+        new StatRow(0, 'SKIPPED'),
+    ]),
+    new ListGroup('NORTHWIND', detail: 'supplier', note: '1 file', content: [
+        new ListEntry('prices.csv', new Badge('FAILED', Variant::Danger), 'last tried 03:00', '×3', [
+            'Column "price" is missing',
+            new CodeBlock(['app/Imports/PriceImport.php:88', 'app/Jobs/ImportFile.php:41']),
+        ]),
+    ]),
+]);
+```
+
+`Badge`, `CodeBlock`, `CompactList` and strings are drawn smaller in it on their own.
 
 ## Sending
 

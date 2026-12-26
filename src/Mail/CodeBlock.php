@@ -15,8 +15,18 @@ final readonly class CodeBlock extends Block
 
     public function toHtml(): string
     {
+        return $this->drawn('code-block');
+    }
+
+    public function toCompactHtml(): string
+    {
+        return $this->drawn('code-block-compact');
+    }
+
+    private function drawn(string $template): string
+    {
         $lines = array_values($this->lines);
 
-        return $lines === [] ? '' : Templates::render('code-block', ['firstLine' => $lines[0], 'furtherLines' => array_slice($lines, 1)]);
+        return $lines === [] ? '' : Templates::render($template, ['firstLine' => $lines[0], 'furtherLines' => array_slice($lines, 1)]);
     }
 }

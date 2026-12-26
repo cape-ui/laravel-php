@@ -136,7 +136,9 @@ the abilities per drive.
 ## Mail
 
 An HTML mail is a `Document` from `CapeUi\Laravel\Mail` holding `Header`, `Heading`, `Columns`,
-`StatTile`, `Card`, `Badge`, `CodeBlock`, `CompactList` and plain strings. No Blade view:
+`StatTile`, `Card`, `Badge`, `CodeBlock`, `CompactList` and plain strings. A report with many
+entries is a `Document` with `compact: true`, holding a `StatList` and a `ListGroup` of `ListEntry`
+instead of tiles and cards. No Blade view:
 
 ```php
 return new Content(htmlString: (new Document('Import report', [

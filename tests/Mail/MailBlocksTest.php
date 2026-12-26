@@ -11,7 +11,11 @@ use CapeUi\Laravel\Mail\Document;
 use CapeUi\Laravel\Mail\Header;
 use CapeUi\Laravel\Mail\Heading;
 use CapeUi\Laravel\Mail\Image;
+use CapeUi\Laravel\Mail\ListEntry;
+use CapeUi\Laravel\Mail\ListGroup;
 use CapeUi\Laravel\Mail\ListRow;
+use CapeUi\Laravel\Mail\StatList;
+use CapeUi\Laravel\Mail\StatRow;
 use CapeUi\Laravel\Mail\StatTile;
 use CapeUi\Laravel\Mail\Text;
 use CapeUi\Laravel\Mail\Variant;
@@ -59,6 +63,20 @@ test('text is escaped wherever it is placed', function (Htmlable $block) {
     'card footer' => fn () => new Card(footer: HOSTILE),
     'first code line' => fn () => new CodeBlock([HOSTILE]),
     'further code line' => fn () => new CodeBlock(['app/A.php:1', HOSTILE]),
+    'stat row value' => fn () => new StatList([new StatRow(HOSTILE, 'Errors')]),
+    'stat row label' => fn () => new StatList([new StatRow(1, HOSTILE, variant: Variant::Danger)]),
+    'stat row note' => fn () => new StatList([new StatRow(1, 'Errors', HOSTILE)]),
+    'group title' => fn () => new ListGroup(HOSTILE, ['Text']),
+    'group detail' => fn () => new ListGroup('Daily', ['Text'], detail: HOSTILE),
+    'group note' => fn () => new ListGroup('Daily', ['Text'], note: HOSTILE),
+    'group content' => fn () => new ListGroup('Daily', [HOSTILE]),
+    'entry title' => fn () => new ListEntry(HOSTILE),
+    'entry badge' => fn () => new ListEntry('Name', new Badge(HOSTILE)),
+    'entry detail' => fn () => new ListEntry('Name', detail: HOSTILE),
+    'entry count' => fn () => new ListEntry('Name', count: '×'.HOSTILE),
+    'entry content' => fn () => new ListEntry('Name', content: [HOSTILE, new CodeBlock([HOSTILE])]),
+    'compact document' => fn () => new Document('Report', [new Header(HOSTILE, HOSTILE), HOSTILE], footer: HOSTILE, compact: true),
+    'compact list count' => fn () => new ListGroup('More', [new CompactList([new ListRow('×'.HOSTILE, 'Name')])]),
     'list count' => fn () => new CompactList([new ListRow(HOSTILE, 'Name')]),
     'list name' => fn () => new CompactList([new ListRow(1, HOSTILE)]),
     'list detail' => fn () => new CompactList([new ListRow(1, 'Name', HOSTILE)]),
@@ -115,4 +133,15 @@ test('arrays with gaps in their keys are taken in order', function () {
     expect(textOf(new CodeBlock([3 => 'first', 7 => 'second'])))->toBe('first  second')
         ->and(textOf(new CompactList([4 => new ListRow(1, 'first'), 9 => new ListRow(2, 'second')])))->toContain('first')->toContain('second')
         ->and(textOf(new Card(content: [2 => 'first', 5 => 'second'])))->toContain('first')->toContain('second');
+});
+
+test('an entry shows its parts in order, and only its title when nothing else is given', function () {
+    $entry = new ListEntry('QueryException', new Badge('ERROR', Variant::Danger), 'last seen 05:41', '×24', ['Table not found', new CodeBlock(['app/A.php:1'])]);
+
+    expect(preg_split('/\s{2,}/', textOf($entry)))->toBe(['ERROR', 'QueryException', 'last seen 05:41', '× 24', 'Table not found', 'app/A.php:1'])
+        ->and(textOf(new ListEntry('QueryException')))->toBe('QueryException');
+});
+
+test('a group without content is left out with its head', function () {
+    expect((new ListGroup('DAILY', [null, '', new CompactList([])]))->toHtml())->toBe('');
 });

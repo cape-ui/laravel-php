@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CapeUi\Laravel\Mail\ListRow;
+use CapeUi\Laravel\Mail\StatRow;
 use CapeUi\Laravel\Mail\Variant;
 use Illuminate\Support\HtmlString;
 
@@ -26,7 +27,7 @@ function builtExample(mixed $example): mixed
     }
 
     return match ($block) {
-        null => new ListRow(...$parameters),
+        null => isset($parameters['value']) ? new StatRow(...$parameters) : new ListRow(...$parameters),
         'html' => new HtmlString($parameters['value']),
         default => new ('CapeUi\\Laravel\\Mail\\'.ucfirst($block))(...$parameters),
     };

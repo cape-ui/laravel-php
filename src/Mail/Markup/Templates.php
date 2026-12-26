@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CapeUi\Laravel\Mail\Markup;
 
+use CapeUi\Laravel\Mail\Block;
 use CapeUi\Laravel\Mail\Text;
 use Illuminate\Contracts\Support\Htmlable;
 use Mustache\Engine;
@@ -38,22 +39,36 @@ final class Templates
         };
     }
 
-    public static function block(string|Htmlable|null $part): string
+    public static function block(string|Htmlable|null $part, bool $compact = false): string
     {
-        return match (true) {
-            $part === null, $part === '' => '',
-            $part instanceof Htmlable => $part->toHtml(),
-            default => (new Text($part))->toHtml(),
-        };
+        if ($part === null || $part === '') {
+            return '';
+        }
+
+        $block = is_string($part) ? new Text($part) : $part;
+
+        return $compact && $block instanceof Block ? $block->toCompactHtml() : $block->toHtml();
+    }
+
+    /**
+     * A leading "×" stands back behind the number.
+     *
+     * @return array{sign: string|null, count: string}
+     */
+    public static function quantity(int|string|null $count): array
+    {
+        $text = (string) $count;
+
+        return str_starts_with($text, '×') ? ['sign' => '×', 'count' => substr($text, strlen('×'))] : ['sign' => null, 'count' => $text];
     }
 
     /**
      * @param  array<array-key, string|Htmlable|null>  $parts
      * @return array{rows: list<array{html: string, first: bool}>, filled: bool}
      */
-    public static function stack(array $parts): array
+    public static function stack(array $parts, bool $compact = false): array
     {
-        $blocks = array_values(array_filter(array_map(self::block(...), $parts), fn (string $html): bool => $html !== ''));
+        $blocks = array_values(array_filter(array_map(fn (string|Htmlable|null $part): string => self::block($part, $compact), $parts), fn (string $html): bool => $html !== ''));
 
         return [
             'rows' => array_map(fn (string $html, int $index): array => ['html' => $html, 'first' => $index === 0], $blocks, array_keys($blocks)),

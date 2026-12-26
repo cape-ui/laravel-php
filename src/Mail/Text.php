@@ -15,4 +15,9 @@ final readonly class Text extends Block
     {
         return Templates::render('text', ['text' => Templates::slot($this->text)]);
     }
+
+    public function toCompactHtml(): string
+    {
+        return Templates::render('text-compact', ['text' => Templates::slot($this->text)]);
+    }
 }

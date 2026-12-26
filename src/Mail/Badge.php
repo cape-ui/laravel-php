@@ -18,4 +18,9 @@ final readonly class Badge extends Block
     {
         return Templates::render('badge-'.$this->variant->value, ['label' => Templates::slot($this->label)]);
     }
+
+    public function toCompactHtml(): string
+    {
+        return Templates::render('badge-compact-'.$this->variant->value, ['label' => Templates::slot($this->label)]);
+    }
 }

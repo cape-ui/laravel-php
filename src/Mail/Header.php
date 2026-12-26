@@ -16,6 +16,19 @@ final readonly class Header extends Block
 
     public function toHtml(): string
     {
-        return Templates::render('header', ['title' => Templates::slot($this->title), 'subtitle' => Templates::slot($this->subtitle)]);
+        return Templates::render('header', $this->view());
+    }
+
+    public function toCompactHtml(): string
+    {
+        return Templates::render('header-compact', $this->view());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function view(): array
+    {
+        return ['title' => Templates::slot($this->title), 'subtitle' => Templates::slot($this->subtitle)];
     }
 }
