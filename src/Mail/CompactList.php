@@ -15,14 +15,22 @@ final readonly class CompactList extends Block
 
     public function toHtml(): string
     {
-        return $this->rows === [] ? '' : Templates::render('compact-list', ['rows' => array_map($this->row(...), array_values($this->rows))]);
+        return $this->drawn('compact-list', fn (ListRow $row): array => ['count' => (string) $row->count]);
+    }
+
+    public function toCompactHtml(): string
+    {
+        return $this->drawn('compact-list-compact', fn (ListRow $row): array => Templates::quantity($row->count));
     }
 
     /**
-     * @return array<string, mixed>
+     * @param  callable(ListRow): array<string, string|null>  $count
      */
-    private function row(ListRow $row): array
+    private function drawn(string $template, callable $count): string
     {
-        return ['count' => (string) $row->count, 'name' => Templates::slot($row->name), 'detail' => Templates::slot($row->detail)];
+        return $this->rows === [] ? '' : Templates::render($template, ['rows' => array_map(
+            fn (ListRow $row): array => [...$count($row), 'name' => Templates::slot($row->name), 'detail' => Templates::slot($row->detail)],
+            array_values($this->rows),
+        )]);
     }
 }

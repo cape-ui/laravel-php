@@ -19,6 +19,7 @@ final readonly class Document extends Block
         public ?string $preheader = null,
         public string|Htmlable|null $footer = null,
         public string $lang = 'en',
+        public bool $compact = false,
     ) {}
 
     public function toHtml(): string
@@ -26,8 +27,9 @@ final readonly class Document extends Block
         return Templates::render('document', [
             'title' => $this->title,
             'lang' => $this->lang,
+            'compact' => $this->compact,
             'preheader' => $this->preheader === null || $this->preheader === '' ? null : ['text' => $this->preheader],
-            ...Templates::stack([...array_values($this->content), $this->footerRow()]),
+            ...Templates::stack([...array_values($this->content), $this->footerRow()], $this->compact),
         ]);
     }
 
@@ -35,6 +37,6 @@ final readonly class Document extends Block
     {
         return $this->footer === null || $this->footer === ''
             ? null
-            : new HtmlString(Templates::render('document-footer', ['footer' => Templates::slot($this->footer)]));
+            : new HtmlString(Templates::render($this->compact ? 'document-footer-compact' : 'document-footer', ['footer' => Templates::slot($this->footer)]));
     }
 }
