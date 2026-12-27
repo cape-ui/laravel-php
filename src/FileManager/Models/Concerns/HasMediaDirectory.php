@@ -10,15 +10,6 @@ use RuntimeException;
 
 trait HasMediaDirectory
 {
-    public static function bootHasMediaDirectory(): void
-    {
-        static::forceDeleted(function (self $model): void {
-            if (! FileManager::volume($model->getAttribute('volume'))->isDirect()) {
-                $model->mediaDisk()->deleteDirectory($model->mediaDirectory());
-            }
-        });
-    }
-
     public function mediaDisk(): Filesystem
     {
         return FileManager::volume($this->getAttribute('volume'))->filesystem();

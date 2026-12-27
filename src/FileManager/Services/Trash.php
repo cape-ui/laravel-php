@@ -181,10 +181,7 @@ class Trash
 
     private function dropFile(File $file): void
     {
-        $volume = $file->volume();
-        $sharesPath = $volume->isDirect() && File::query()->where('volume', $volume->key)->where('path', $file->path)->whereKeyNot($file->id)->exists();
-
-        $sharesPath ? $file->forget() : $file->forceDelete();
+        $file->forceDelete();
     }
 
     private function deleteDirectoryIfUnused(Volume $volume, string $directory): void

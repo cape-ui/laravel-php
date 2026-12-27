@@ -26,8 +26,9 @@ class ItemsWriter
     public function move(Collection $folders, Collection $files, Location $target): void
     {
         DB::transaction(function () use ($folders, $files, $target): void {
-            $folders->each(fn (Folder $folder) => $this->folders->move($folder, $target));
-            $files->each(fn (File $file) => $this->placement->moveFile($file, $target));
+            // Moving a folder also moves what is selected inside it.
+            $folders->each(fn (Folder $folder) => $this->folders->move($folder->refresh(), $target));
+            $files->each(fn (File $file) => $this->placement->moveFile($file->refresh(), $target));
         });
     }
 
