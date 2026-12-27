@@ -15,9 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class File extends Model
 {
-    use HasMediaDirectory {
-        mediaDirectory as freshMediaDirectory;
-    }
+    use HasMediaDirectory;
     use SoftDeletes;
 
     public function getTable(): string
@@ -38,12 +36,14 @@ class File extends Model
     protected static function booted(): void
     {
         static::forceDeleted(function (self $file): void {
-            $direct = $file->volume()->isDirect() && $file->removesOriginal;
             $file->mediaDisk()->delete(array_values(array_filter([
                 $file->thumbnail_path,
                 $file->volume()->helperPath('text', $file->mediaHash(), 'txt'),
-                $direct ? $file->path : null,
             ])));
+
+            if ($file->removesOriginal && $file->path !== null) {
+                $file->removeOriginal($file->volume(), $file->path);
+            }
         });
     }
 
@@ -58,9 +58,20 @@ class File extends Model
         $this->forceDelete();
     }
 
-    public function mediaDirectory(): string
+    public function removeOriginal(Volume $volume, string $path): void
     {
-        return $this->path === null ? $this->freshMediaDirectory() : dirname($this->path);
+        // Moves before 1.2.1 could give several files one path or one directory.
+        if (self::withTrashed()->where('volume', $volume->key)->where('path', $path)->whereKeyNot($this->getKey())->exists()) {
+            return;
+        }
+
+        $disk = $volume->filesystem();
+        $disk->delete($path);
+        $directory = dirname($path);
+
+        if (! $volume->isDirect() && $directory !== '.' && $disk->allFiles($directory) === []) {
+            $disk->deleteDirectory($directory);
+        }
     }
 
     public function folder(): BelongsTo

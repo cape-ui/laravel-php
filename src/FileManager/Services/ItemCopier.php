@@ -75,12 +75,12 @@ class ItemCopier
         if ($file->path !== null && $source->exists($file->path)) {
             $paths['path'] = $this->placement->pathForNewFile($copy, $target, $file->name);
             $paths['name'] = $target->volume->isDirect() ? basename($paths['path']) : $file->name;
-            $destination->writeStream($paths['path'], $source->readStream($file->path));
+            $this->placement->copyBetween($source, $file->path, $destination, $paths['path']);
         }
 
         if ($file->thumbnail_path !== null && $source->exists($file->thumbnail_path)) {
             $paths['thumbnail_path'] = $copy->volume()->helperPath('thumbnails', $copy->mediaHash(), 'webp');
-            $destination->writeStream($paths['thumbnail_path'], $source->readStream($file->thumbnail_path));
+            $this->placement->copyBetween($source, $file->thumbnail_path, $destination, $paths['thumbnail_path']);
         }
 
         $copy->forceFill($paths)->save();

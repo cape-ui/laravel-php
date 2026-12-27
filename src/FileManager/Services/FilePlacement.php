@@ -9,6 +9,9 @@ use CapeUi\Laravel\FileManager\Models\File;
 use CapeUi\Laravel\FileManager\Models\Folder;
 use CapeUi\Laravel\FileManager\Volume;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class FilePlacement
 {
@@ -77,7 +80,7 @@ class FilePlacement
             return;
         }
 
-        $newPath = $to->isDirect() ? $this->freeFilePath($target, $name, $file->id) : $file->mediaPath('original.'.$this->extensionOf($name));
+        $newPath = $this->pathForNewFile($file, $target, $name);
         $this->relocate($file, $from, $to, $newPath);
         $file->update(['volume' => $to->key, 'folder_id' => $target->folderId(), 'name' => $to->isDirect() ? basename($newPath) : $name, 'path' => $newPath]);
         $this->fingerprints->refresh($file);
@@ -107,8 +110,12 @@ class FilePlacement
         $folder->update(['volume' => $target->volume->key, 'parent_id' => $target->folderId(), 'name' => $name]);
         $this->relocateTree($folder, $target->volume);
 
-        if ($from->isDirect() && $oldDiskPath !== null && $from->filesystem()->allFiles($oldDiskPath) === []) {
-            $from->filesystem()->deleteDirectory($oldDiskPath);
+        if ($from->isDirect() && $oldDiskPath !== null) {
+            DB::afterCommit(function () use ($from, $oldDiskPath): void {
+                if ($from->filesystem()->allFiles($oldDiskPath) === []) {
+                    $from->filesystem()->deleteDirectory($oldDiskPath);
+                }
+            });
         }
     }
 
@@ -173,16 +180,14 @@ class FilePlacement
         $target = $to->filesystem();
         $oldPath = $file->path;
 
-        if ($oldPath !== null && ($oldPath !== $newPath || $from->key !== $to->key) && $source->exists($oldPath)) {
+        $staysInPlace = $oldPath === $newPath && $from->disk === $to->disk;
+
+        if ($oldPath !== null && ! $staysInPlace && $source->exists($oldPath)) {
             if ($from->key === $to->key) {
                 $source->move($oldPath, $newPath);
             } else {
-                $target->writeStream($newPath, $source->readStream($oldPath));
-                $source->delete($oldPath);
-
-                if (! $from->isDirect()) {
-                    $source->deleteDirectory(dirname($oldPath));
-                }
+                $this->copyBetween($source, $oldPath, $target, $newPath);
+                DB::afterCommit(fn () => $file->removeOriginal($from, $oldPath));
             }
         }
 
@@ -195,13 +200,30 @@ class FilePlacement
         foreach ($helpers as $helper) {
             if ($source->exists($helper)) {
                 $moved = $to->helperPath(str_contains($helper, '/thumbnails/') ? 'thumbnails' : 'text', $file->mediaHash(), pathinfo($helper, PATHINFO_EXTENSION));
-                $target->writeStream($moved, $source->readStream($helper));
-                $source->delete($helper);
+
+                if ($helper !== $moved || $from->disk !== $to->disk) {
+                    $this->copyBetween($source, $helper, $target, $moved);
+                    DB::afterCommit(fn () => $source->delete($helper));
+                }
 
                 if (str_contains($helper, '/thumbnails/')) {
                     $file->thumbnail_path = $moved;
                 }
             }
+        }
+    }
+
+    public function copyBetween(Filesystem $source, string $path, Filesystem $target, string $newPath): void
+    {
+        $content = $source->readStream($path);
+        $isWritten = is_resource($content) && $target->writeStream($newPath, $content);
+
+        if (is_resource($content)) {
+            fclose($content);
+        }
+
+        if (! $isWritten || $target->size($newPath) !== $source->size($path)) {
+            throw new RuntimeException("The file manager could not copy {$path}.");
         }
     }
 
